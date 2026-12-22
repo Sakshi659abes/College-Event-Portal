@@ -1,380 +1,225 @@
 
-// ======================================
-// PENNYTRACK - INCOME & EXPENSE TRACKER
-// ======================================
-
-// 1. Get HTML elements
-
-const transactionForm = document.getElementById("transactionForm");
-const descriptionInput = document.getElementById("description");
-const amountInput = document.getElementById("amount");
-const typeInput = document.getElementById("type");
-const categoryInput = document.getElementById("category");
-const dateInput = document.getElementById("date");
-
-const totalIncomeElement = document.getElementById("totalIncome");
-const totalExpenseElement = document.getElementById("totalExpense");
-const totalBalanceElement = document.getElementById("totalBalance");
-
-const transactionList = document.getElementById("transactionList");
-const emptyState = document.getElementById("emptyState");
-const transactionCount = document.getElementById("transactionCount");
-
-const errorMessage = document.getElementById("errorMessage");
-const searchInput = document.getElementById("searchInput");
-const filterType = document.getElementById("filterType");
-const themeToggle = document.getElementById("themeToggle");
+// =====================================
+// FESTORA - COLLEGE EVENT PORTAL
+// =====================================
 
 
-// 2. Load transactions from LocalStorage
+// 1. Mobile Navigation
 
-let transactions = [];
+const menuToggle = document.getElementById("menuToggle");
+const navLinks = document.getElementById("navLinks");
 
-try {
-    const savedTransactions = localStorage.getItem("pennyTrackTransactions");
-    const parsedTransactions = savedTransactions
-        ? JSON.parse(savedTransactions)
-        : [];
+menuToggle.addEventListener("click", () => {
 
-    if (Array.isArray(parsedTransactions)) {
-        transactions = parsedTransactions.filter(item =>
-            item &&
-            typeof item.id === "string" &&
-            typeof item.description === "string" &&
-            typeof item.amount === "number" &&
-            Number.isFinite(item.amount) &&
-            item.amount > 0 &&
-            ["income", "expense"].includes(item.type)
-        );
-    }
-} catch (error) {
-    console.error("Unable to load saved transactions:", error);
-}
+    const isOpen = navLinks.classList.toggle("active");
+
+    menuToggle.textContent = isOpen ? "✕" : "☰";
+    menuToggle.setAttribute("aria-expanded", isOpen);
+
+});
 
 
-// 3. Set today's date
+// Close menu after clicking navigation link
 
-const today = new Date();
-const localDate = new Date(
-    today.getTime() - today.getTimezoneOffset() * 60000
-).toISOString().split("T")[0];
+document.querySelectorAll(".nav-links a").forEach(link => {
 
-dateInput.value = localDate;
-dateInput.max = localDate;
+    link.addEventListener("click", () => {
 
-document.getElementById("todayDate").textContent =
-    today.toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
+        navLinks.classList.remove("active");
+        menuToggle.textContent = "☰";
+        menuToggle.setAttribute("aria-expanded", "false");
+
     });
 
-
-// 4. Save transactions in LocalStorage
-
-const saveTransactions = () => {
-    try {
-        localStorage.setItem(
-            "pennyTrackTransactions",
-            JSON.stringify(transactions)
-        );
-    } catch (error) {
-        console.error("Unable to save transactions:", error);
-        errorMessage.textContent =
-            "Unable to save data. Please check your browser storage.";
-    }
-};
+});
 
 
-// 5. Format amount into Indian currency
+// 2. Event Registration Buttons
 
-const formatCurrency = amount => {
-    return new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        minimumFractionDigits: 2
-    }).format(amount);
-};
+const eventButtons = document.querySelectorAll(".register-event");
+const selectedEvent = document.getElementById("selectedEvent");
 
+eventButtons.forEach(button => {
 
-// 6. Calculate income, expenses and balance
+    button.addEventListener("click", () => {
 
-const updateSummary = () => {
+        const eventName = button.dataset.event;
 
-    const income = transactions
-        .filter(item => item.type === "income")
-        .reduce((total, item) => total + item.amount, 0);
+        selectedEvent.value = eventName;
 
-    const expense = transactions
-        .filter(item => item.type === "expense")
-        .reduce((total, item) => total + item.amount, 0);
-
-    const balance = income - expense;
-
-    totalIncomeElement.textContent = formatCurrency(income);
-    totalExpenseElement.textContent = formatCurrency(expense);
-    totalBalanceElement.textContent = formatCurrency(balance);
-
-    // Change balance colour according to value
-    totalBalanceElement.style.color =
-        balance < 0 ? "var(--red)" : "var(--text)";
-};
-
-
-// 7. Display transactions on the screen
-
-const displayTransactions = () => {
-
-    transactionList.replaceChildren();
-
-    const searchText = searchInput.value.trim().toLowerCase();
-    const selectedType = filterType.value;
-
-    const filteredTransactions = transactions.filter(item => {
-
-        const matchesSearch =
-            item.description.toLowerCase().includes(searchText) ||
-            item.category.toLowerCase().includes(searchText);
-
-        const matchesType =
-            selectedType === "all" || item.type === selectedType;
-
-        return matchesSearch && matchesType;
-    });
-
-    transactionCount.textContent =
-        `${transactions.length} ${transactions.length === 1 ? "entry" : "entries"}`;
-
-    if (filteredTransactions.length === 0) {
-
-        const message = document.createElement("div");
-        message.className = "empty-state";
-
-        const icon = document.createElement("div");
-        icon.className = "empty-icon";
-        icon.textContent = "₹";
-
-        const heading = document.createElement("h3");
-        heading.textContent = transactions.length === 0
-            ? "No transactions yet"
-            : "No matching transactions";
-
-        const paragraph = document.createElement("p");
-        paragraph.textContent = transactions.length === 0
-            ? "Your transactions will appear here once you add them."
-            : "Try another search or change the filter.";
-
-        message.append(icon, heading, paragraph);
-        transactionList.appendChild(message);
-
-        return;
-    }
-
-    filteredTransactions.forEach(item => {
-
-        const transactionItem = document.createElement("article");
-        transactionItem.className = "transaction-item";
-
-        // Left side information
-
-        const info = document.createElement("div");
-        info.className = "transaction-info";
-
-        const icon = document.createElement("div");
-        icon.className = `transaction-icon ${item.type}`;
-        icon.textContent = item.type === "income" ? "↗" : "↘";
-
-        const details = document.createElement("div");
-        details.className = "transaction-details";
-
-        const title = document.createElement("h4");
-        title.textContent = item.description;
-
-        const date = document.createElement("p");
-        const formattedDate = new Date(
-            item.date + "T00:00:00"
-        ).toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric"
+        document.getElementById("register").scrollIntoView({
+            behavior: "smooth"
         });
 
-        date.textContent = `${item.category} • ${formattedDate}`;
-
-        details.append(title, date);
-        info.append(icon, details);
-
-        // Right side amount and delete button
-
-        const right = document.createElement("div");
-        right.className = "transaction-right";
-
-        const amount = document.createElement("span");
-        amount.className = `transaction-amount ${item.type}`;
-
-        const sign = item.type === "income" ? "+" : "-";
-        amount.textContent = `${sign}${formatCurrency(item.amount)}`;
-
-        const deleteButton = document.createElement("button");
-        deleteButton.className = "delete-btn";
-        deleteButton.type = "button";
-        deleteButton.textContent = "✕";
-        deleteButton.setAttribute(
-            "aria-label",
-            `Delete ${item.description}`
-        );
-        deleteButton.title = "Delete transaction";
-
-        deleteButton.addEventListener("click", () => {
-            deleteTransaction(item.id);
-        });
-
-        right.append(amount, deleteButton);
-        transactionItem.append(info, right);
-
-        transactionList.appendChild(transactionItem);
     });
-};
+
+});
 
 
-// 8. Add a new transaction
+// 3. Registration Form
 
-transactionForm.addEventListener("submit", event => {
+const registrationForm = document.getElementById("registrationForm");
+
+const formMessage = document.getElementById("formMessage");
+
+registrationForm.addEventListener("submit", event => {
 
     event.preventDefault();
 
-    errorMessage.textContent = "";
+    const name = document.getElementById("studentName").value.trim();
 
-    const description = descriptionInput.value.trim();
-    const amount = Number(amountInput.value);
-    const type = typeInput.value;
-    const category = categoryInput.value;
-    const date = dateInput.value;
+    const email = document.getElementById("studentEmail").value.trim();
 
-    // Validate description
+    const phone = document.getElementById("studentPhone").value.trim();
 
-    if (!description) {
-        errorMessage.textContent =
-            "Please enter a transaction description.";
-        descriptionInput.focus();
+    const course = document.getElementById("studentCourse").value.trim();
+
+    const eventName = selectedEvent.value;
+
+    // Check empty fields
+
+    if (!name || !email || !phone || !course || !eventName) {
+
+        formMessage.textContent = "Please fill in all the fields.";
+        formMessage.style.color = "#dc4545";
+
         return;
+
     }
 
-    // Validate amount
+    // Validate phone number
 
-    if (
-        amountInput.value.trim() === "" ||
-        !Number.isFinite(amount) ||
-        amount <= 0
-    ) {
-        errorMessage.textContent =
-            "Please enter a valid amount greater than zero.";
-        amountInput.focus();
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+
+        formMessage.textContent =
+            "Please enter a valid 10-digit mobile number.";
+
+        formMessage.style.color = "#dc4545";
+
         return;
+
     }
 
-    // Validate transaction type
+    // Create registration object
 
-    if (!["income", "expense"].includes(type)) {
-        errorMessage.textContent =
-            "Please select a valid transaction type.";
-        return;
-    }
+    const registration = {
 
-    // Validate date
+        id: Date.now(),
 
-    if (!date || date > localDate) {
-        errorMessage.textContent =
-            "Please select a valid date, not a future date.";
-        dateInput.focus();
-        return;
-    }
+        name,
 
-    // Create transaction object
+        email,
 
-    const newTransaction = {
-        id: crypto.randomUUID(),
-        description,
-        amount: Math.round(amount * 100) / 100,
-        type,
-        category,
-        date
+        phone,
+
+        course,
+
+        event: eventName,
+
+        registrationDate: new Date().toLocaleDateString("en-IN")
+
     };
 
-    // Add transaction to array
 
-    transactions.unshift(newTransaction);
+    // Save registration in LocalStorage
 
-    // Save and update display
+    try {
 
-    saveTransactions();
-    updateSummary();
-    displayTransactions();
+        const savedRegistrations = JSON.parse(
+            localStorage.getItem("festoraRegistrations") || "[]"
+        );
 
-    // Reset form
+        if (!Array.isArray(savedRegistrations)) {
+            throw new Error("Invalid registration data");
+        }
 
-    transactionForm.reset();
-    dateInput.value = localDate;
-    errorMessage.textContent = "";
+        savedRegistrations.push(registration);
 
-    descriptionInput.focus();
+        localStorage.setItem(
+            "festoraRegistrations",
+            JSON.stringify(savedRegistrations)
+        );
+
+        formMessage.textContent =
+            "Registration successful! Thank you for joining FESTORA.";
+
+        formMessage.style.color = "#25845c";
+
+        registrationForm.reset();
+
+    } catch (error) {
+
+        formMessage.textContent =
+            "Unable to save registration. Please try again.";
+
+        formMessage.style.color = "#dc4545";
+
+        console.error(error);
+
+    }
+
 });
 
 
-// 9. Delete a transaction
+// 4. Contact Form
 
-const deleteTransaction = id => {
+const contactForm = document.getElementById("contactForm");
 
-    transactions = transactions.filter(item => item.id !== id);
+const contactStatus = document.getElementById("contactStatus");
 
-    saveTransactions();
-    updateSummary();
-    displayTransactions();
-};
+contactForm.addEventListener("submit", event => {
 
+    event.preventDefault();
 
-// 10. Search transactions
+    const name = document.getElementById("contactName").value.trim();
 
-searchInput.addEventListener("input", () => {
-    displayTransactions();
+    const email = document.getElementById("contactEmail").value.trim();
+
+    const message = document.getElementById("contactMessage").value.trim();
+
+    if (!name || !email || !message) {
+
+        contactStatus.textContent = "Please complete all fields.";
+
+        contactStatus.style.color = "#dc4545";
+
+        return;
+
+    }
+
+    contactStatus.textContent =
+        "Thank you! Your enquiry has been received on this page.";
+
+    contactStatus.style.color = "#25845c";
+
+    contactForm.reset();
+
 });
 
 
-// 11. Filter income and expenses
+// 5. Smooth Scrolling
 
-filterType.addEventListener("change", () => {
-    displayTransactions();
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+
+    link.addEventListener("click", event => {
+
+        const target = document.querySelector(link.getAttribute("href"));
+
+        if (target) {
+
+            event.preventDefault();
+
+            target.scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }
+
+    });
+
 });
 
 
-// 12. Dark and light mode
+// 6. Console Message
 
-const savedTheme = localStorage.getItem("pennyTrackTheme");
-
-if (savedTheme === "dark") {
-    document.body.classList.add("dark-mode");
-    themeToggle.textContent = "☀";
-} else {
-    themeToggle.textContent = "☾";
-}
-
-themeToggle.addEventListener("click", () => {
-
-    document.body.classList.toggle("dark-mode");
-
-    const isDarkMode =
-        document.body.classList.contains("dark-mode");
-
-    themeToggle.textContent = isDarkMode ? "☀" : "☾";
-
-    localStorage.setItem(
-        "pennyTrackTheme",
-        isDarkMode ? "dark" : "light"
-    );
-});
-
-
-// 13. Initial display when website opens
-
-updateSummary();
-displayTransactions();
+console.log("FESTORA College Event Portal is ready!");

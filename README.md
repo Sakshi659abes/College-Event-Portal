@@ -1,73 +1,62 @@
 
-# PennyTrack - Income & Expense Tracker
+# FESTORA - College Event Portal
 
 ## About the Project
 
-PennyTrack is a simple and responsive web-based Income and Expense Tracker developed using HTML, CSS and JavaScript.
+FESTORA is a responsive college event management portal developed using HTML, CSS and JavaScript.
 
-It helps users manage their personal finances by recording income and expenses, calculating their available balance and viewing transaction history.
+It provides students with information about college events, schedules, announcements and registration.
 
 ## Features
 
-- Add income and expense transactions.
-- View total income, total expenses and available balance.
-- Delete transactions.
-- Search transactions by description or category.
-- Filter transactions by income and expense.
-- Save transaction data using LocalStorage.
-- Form validation with error messages.
-- Dark and light mode.
-- Responsive design for mobile, tablet and desktop.
-- Display transaction date and category.
+- Attractive homepage
+- Event listings
+- Event registration form
+- Automatic event selection
+- Event schedule
+- Festival photo gallery
+- Latest announcements
+- Contact form
+- Responsive navigation
+- Mobile-friendly design
+- LocalStorage registration records
 
 ## Technologies Used
 
 - HTML5
 - CSS3
-- JavaScript (ES6+)
-- Browser LocalStorage
-- Git and GitHub
+- JavaScript
+- DOM Manipulation
+- LocalStorage
 
 ## Project Structure
 
-Income_Expense_Tracker/
-│
-├── index.html
-├── style.css
-├── script.js
-└── README.md
+College_Event_Portal/
+- index.html
+- style.css
+- script.js
+- README.md
 
-## How to Run the Project
+## How to Run
 
-1. Download or clone this repository.
-2. Open the project folder in VS Code.
-3. Open index.html in a browser or use the Live Server extension.
-4. Start adding your income and expenses.
-
-## How It Works
-
-1. Enter a transaction description.
-2. Enter the amount.
-3. Select Income or Expense.
-4. Choose a category and date.
-5. Click Add Transaction.
-6. View the updated financial summary and transaction history.
-
-All transaction records are saved in the browser using LocalStorage.
+1. Download or clone the repository.
+2. Open the project in VS Code.
+3. Open index.html using Live Server.
+4. Explore the events and registration form.
 
 ## AI Assistance
 
-AI tools were used for guidance, understanding concepts, debugging assistance and improving the project structure and code. The final implementation was reviewed and tested by the developer.
+AI tools were used for coding guidance, debugging assistance and understanding HTML, CSS and JavaScript concepts.
+
+The code was reviewed and tested by the developer.
 
 ## Future Improvements
 
-- Export transaction records to CSV.
-- Category-wise expense charts.
-- Monthly financial reports.
-- Currency conversion.
+- Online registration database
+- Admin dashboard
+- Email confirmation
+- Real event updates
 
-## Author
+## Project
 
-Developed as part of Milestone Project 1.
-
-**Project Name:** PennyTrack - Income & Expense Tracker
+FESTORA - College Event Portal
